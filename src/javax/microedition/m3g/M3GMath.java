@@ -247,24 +247,28 @@ public class M3GMath
 
 	public static final void slerpQuat(float[] orig, float s, float[] q0, float[] q1)
 	{
-		float cosTheta = q0[0]*q1[0] + q0[1]*q1[1] + q0[2]*q1[2] + q0[3]*q1[3];
-		float q1x = q1[0], q1y = q1[1], q1z = q1[2], q1w = q1[3];
+		double cosTheta = q0[0]*q1[0] + q0[1]*q1[1] + q0[2]*q1[2] + q0[3]*q1[3];
+		if (cosTheta > 1.0) { cosTheta = 1.0; }
+		else if (cosTheta < -1.0) { cosTheta = -1.0; }
 
-		if (cosTheta < 0.0f)
+		double s0, s1;
+		double oneMinusS = 1.0 - s;
+
+		if (cosTheta < (1.0 - EPSILON))
 		{
-			cosTheta = -cosTheta;
-			q1x = -q1x; q1y = -q1y; q1z = -q1z; q1w = -q1w;
-		}
-
-		float s0, s1;
-		float oneMinusS = 1.0f - s;
-
-		if (cosTheta < (1.0f - EPSILON))
-		{
-			float theta = acos(cosTheta);
-			float invSinTheta = fastReciprocal(sin(theta));
-			s0 = sin(oneMinusS * theta) * invSinTheta;
-			s1 = sin(s * theta) * invSinTheta;
+			double theta = Math.acos(cosTheta);
+			double sinTheta = Math.sin(theta);
+			if (Math.abs(sinTheta) < 1.0e-12)
+			{
+				s0 = 1.0;
+				s1 = 0.0;
+			}
+			else
+			{
+				double invSinTheta = 1.0 / sinTheta;
+				s0 = Math.sin(oneMinusS * theta) * invSinTheta;
+				s1 = Math.sin(s * theta) * invSinTheta;
+			}
 		}
 		else
 		{
@@ -272,10 +276,10 @@ public class M3GMath
 			s1 = s;
 		}
 
-		orig[0] = s0 * q0[0] + s1 * q1x;
-		orig[1] = s0 * q0[1] + s1 * q1y;
-		orig[2] = s0 * q0[2] + s1 * q1z;
-		orig[3] = s0 * q0[3] + s1 * q1w;
+		orig[0] = (float) (s0 * q0[0] + s1 * q1[0]);
+		orig[1] = (float) (s0 * q0[1] + s1 * q1[1]);
+		orig[2] = (float) (s0 * q0[2] + s1 * q1[2]);
+		orig[3] = (float) (s0 * q0[3] + s1 * q1[3]);
 	}
 
 	// Returns the shortest-arc rotation taking srcAxis to targetAxis, as a unit quaternion.
